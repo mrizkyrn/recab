@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Light Mode Colors */
+  --color-background: #ffffff;
+  --color-foreground: #1a1a1a;
+  --color-card: #f9f9f9;
+  --color-card-foreground: #1a1a1a;
+  --color-border: #e5e5e5;
+  --color-muted-foreground: #6b7280;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-accent-500: #10b981;
+  --color-accent-foreground: #ffffff;
+
+  /* Dark Mode Colors */
+  --color-dark-background: #1a1a1a;
+  --color-dark-foreground: #e5e5e5;
+  --color-dark-card: #252525;
+  --color-dark-card-foreground: #e5e5e5;
+  --color-dark-border: #3b3b3b;
+  --color-dark-muted-foreground: #9ca3af;
+  --color-dark-primary-500: #60a5fa;
+  --color-dark-primary-600: #3b82f6;
+  --color-dark-accent-500: #34d399;
+  --color-dark-accent-foreground: #1a1a1a;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+}
