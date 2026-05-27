@@ -14,8 +14,8 @@ import (
 )
 
 type AuthService interface {
-	Register(req *models.RegisterRequest) (*models.AuthResponse, error)
-	Login(req *models.LoginRequest) (*models.AuthResponse, error)
+	Register(req *models.RegisterRequest) (*models.AuthResponse, string, error)
+	Login(req *models.LoginRequest) (*models.AuthResponse, string, error)
 	ValidateToken(tokenString string) (*models.User, error)
 }
 
@@ -31,7 +31,7 @@ func NewAuthService(userRepo repository.UserRepository, jwtCfg config.JWTConfig)
 	}
 }
 
-func (s *authService) Register(req *models.RegisterRequest) (*models.AuthResponse, error) {
+func (s *authService) Register(req *models.RegisterRequest) (*models.AuthResponse, string, error) {
 	// Sanitize input
 	req.Username = strings.TrimSpace(strings.ToLower(req.Username))
 	req.FullName = strings.TrimSpace(req.FullName)
@@ -39,7 +39,7 @@ func (s *authService) Register(req *models.RegisterRequest) (*models.AuthRespons
 	// Check if user already exists
 	existingUser, err := s.userRepo.GetByUsername(req.Username)
 	if err == nil && existingUser != nil {
-		return nil, errors.ErrUserAlreadyExists
+		return nil, "", errors.ErrUserAlreadyExists
 	}
 
 	// Create new user
@@ -49,54 +49,52 @@ func (s *authService) Register(req *models.RegisterRequest) (*models.AuthRespons
 	}
 
 	if err := user.HashPassword(req.Password); err != nil {
-		return nil, fmt.Errorf("failed to hash password: %w", err)
+		return nil, "", fmt.Errorf("failed to hash password: %w", err)
 	}
 
 	if err := s.userRepo.Create(user); err != nil {
 		// Check if it's a duplicate key error from database
 		if isDuplicateKeyError(err) {
-			return nil, errors.ErrUserAlreadyExists
+			return nil, "", errors.ErrUserAlreadyExists
 		}
-		return nil, fmt.Errorf("failed to create user: %w", err)
+		return nil, "", fmt.Errorf("failed to create user: %w", err)
 	}
 
 	// Generate JWT token
 	token, err := s.generateToken(user)
 	if err != nil {
-		return nil, fmt.Errorf("failed to generate token: %w", err)
+		return nil, "", fmt.Errorf("failed to generate token: %w", err)
 	}
 
 	return &models.AuthResponse{
-		Token: token,
-		User:  *user,
-	}, nil
+		User: *user,
+	}, token, nil
 }
 
-func (s *authService) Login(req *models.LoginRequest) (*models.AuthResponse, error) {
+func (s *authService) Login(req *models.LoginRequest) (*models.AuthResponse, string, error) {
 	// Sanitize input
 	req.Username = strings.TrimSpace(strings.ToLower(req.Username))
 
 	// Get user by username
 	user, err := s.userRepo.GetByUsername(req.Username)
 	if err != nil {
-		return nil, errors.ErrInvalidCredentials
+		return nil, "", errors.ErrInvalidCredentials
 	}
 
 	// Check password
 	if !user.CheckPassword(req.Password) {
-		return nil, errors.ErrInvalidCredentials
+		return nil, "", errors.ErrInvalidCredentials
 	}
 
 	// Generate JWT token
 	token, err := s.generateToken(user)
 	if err != nil {
-		return nil, fmt.Errorf("failed to generate token: %w", err)
+		return nil, "", fmt.Errorf("failed to generate token: %w", err)
 	}
 
 	return &models.AuthResponse{
-		Token: token,
-		User:  *user,
-	}, nil
+		User: *user,
+	}, token, nil
 }
 
 func (s *authService) ValidateToken(tokenString string) (*models.User, error) {

@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -57,7 +58,7 @@ func Load() *Config {
 			ExpiresIn: jwtExpiresIn,
 		},
 		CORS: CORSConfig{
-			Origins: []string{getEnv("CORS_ORIGINS", "http://localhost:3000")},
+			Origins: parseCORSOrigins(getEnv("CORS_ORIGINS", "http://localhost:3000")),
 		},
 	}
 }
@@ -72,4 +73,11 @@ func getEnv(key, defaultValue string) string {
 		return value
 	}
 	return defaultValue
+}
+
+func parseCORSOrigins(origins string) []string {
+	if origins == "" {
+		return []string{}
+	}
+	return strings.Split(origins, ",")
 }

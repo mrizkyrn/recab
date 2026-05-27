@@ -1,0 +1,30 @@
+'use client';
+
+import { Toaster } from 'sonner';
+
+interface ToastProviderProps {
+  children: React.ReactNode;
+}
+
+export function ToastProvider({ children }: ToastProviderProps) {
+  return (
+    <>
+      {children}
+      <Toaster
+        position="top-right"
+        closeButton
+        richColors
+        expand={false}
+        toastOptions={{
+          duration: 4000,
+          classNames: {
+            error: 'border-red-500 bg-red-50 text-red-900',
+            success: 'border-green-500 bg-green-50 text-green-900',
+            warning: 'border-yellow-500 bg-yellow-50 text-yellow-900',
+            info: 'border-blue-500 bg-blue-50 text-blue-900',
+          },
+        }}
+      />
+    </>
+  );
+}

@@ -10,22 +10,13 @@ import (
 
 func AuthMiddleware(authService services.AuthService) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
-		if authHeader == "" {
-			utils.UnauthorizedErrorResponse(c, "Authorization header required")
+		// Get token from cookie
+		tokenString, err := c.Cookie("token")
+		if err != nil {
+			utils.UnauthorizedErrorResponse(c, "Authentication required")
 			c.Abort()
 			return
 		}
-
-		// Check if the header starts with "Bearer "
-		if !strings.HasPrefix(authHeader, "Bearer ") {
-			utils.UnauthorizedErrorResponse(c, "Invalid authorization header format. Use 'Bearer <token>'")
-			c.Abort()
-			return
-		}
-
-		// Extract the token
-		tokenString := strings.TrimPrefix(authHeader, "Bearer ")
 
 		// Check if token is not empty
 		if strings.TrimSpace(tokenString) == "" {

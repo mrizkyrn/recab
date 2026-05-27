@@ -34,12 +34,15 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 
 	// Call service
-	response, err := h.authService.Register(&req)
+	response, token, err := h.authService.Register(&req)
 	if err != nil {
 		h.logError(c, "Registration failed", err)
 		h.handleError(c, err)
 		return
 	}
+
+	// Set HTTP-only cookie
+	c.SetCookie("token", token, 24*60*60, "/", "", false, true) // 24 hours expiry
 
 	h.logSuccess(c, "User registered successfully")
 	utils.SuccessResponse(c, http.StatusCreated, "User registered successfully", response)
@@ -56,18 +59,24 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	}
 
 	// Call service
-	response, err := h.authService.Login(&req)
+	response, token, err := h.authService.Login(&req)
 	if err != nil {
 		h.logError(c, "Login failed", err)
 		h.handleError(c, err)
 		return
 	}
 
+	// Set HTTP-only cookie
+	c.SetCookie("token", token, 24*60*60, "/", "", false, true) // 24 hours expiry
+
 	h.logSuccess(c, "Login successful")
 	utils.SuccessResponse(c, http.StatusOK, "Login successful", response)
 }
 
 func (h *AuthHandler) Logout(c *gin.Context) {
+	// Clear the auth cookie
+	c.SetCookie("token", "", -1, "/", "", false, true)
+
 	user, exists := c.Get("user")
 	if exists {
 		if u, ok := user.(*models.User); ok {

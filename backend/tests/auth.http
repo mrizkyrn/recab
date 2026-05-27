@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:8080/api/v1
+
+### Health Check
+GET http://localhost:8080/health
+
+### Register a new user
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "testuser",
+    "full_name": "Test User",
+    "password": "password123"
+}
+
+### Login
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "testuser",
+    "password": "password123"
+}
+
+### Get current user profile (Protected Route)
+GET {{baseUrl}}/auth/me
+
+### Logout (Protected Route) and invalidate token
+POST {{baseUrl}}/auth/logout
+
+### Test Invalid Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "testuser",
+    "password": "wrongpassword"
+}
+
+### Test Invalid Registration (Username too short)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "te",
+    "full_name": "Test User",
+    "password": "password123"
+}
+
+### Test Invalid Registration (Missing fields)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "username": "testuser"
+}
+
+### Test Protected Route without Token
+GET {{baseUrl}}/auth/me
+
+### Test Protected Route with Invalid Token
+GET {{baseUrl}}/auth/me
